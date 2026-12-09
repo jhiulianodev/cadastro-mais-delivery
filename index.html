@@ -55,10 +55,11 @@ input.erro{border-color:var(--red);background:var(--redsoft)}
 .chips button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
 .lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 </style>
-<header class="topo"><img src="logo.png" alt="Mais Delivery"><span class="passo" id="passo">Passo 1 de 9</span></header>
+<header class="topo"><img src="logo.png" alt="Mais Delivery"><span class="passo" id="passo">Passo 1 de 10</span></header>
 <div class="prog"><i id="barra" style="width:11%"></i></div>
 
 <main>
+<div id="miniPrevia"></div>
 <div class="amostra" id="amostra">Esboço: os campos já vêm preenchidos com uma loja de exemplo.</div>
 
 <section class="tela on" data-t="cidade">
@@ -79,6 +80,39 @@ input.erro{border-color:var(--red);background:var(--redsoft)}
   <textarea id="descricao" data-c="descricao" data-obg>Espetinhos na brasa, jantinha completa e bebidas geladas.</textarea>
   <label class="campo" for="email">E-mail da loja<span class="ex">Vai ser o seu login no aplicativo da loja.</span></label>
   <input id="email" data-c="email" data-obg type="email" inputmode="email" value="espetinhodoze@gmail.com" autocomplete="email">
+</section>
+
+<style>
+.loja-card{border:2px solid var(--line);border-radius:20px;overflow:hidden;background:var(--field);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.loja-capa{height:74px;background:linear-gradient(120deg,var(--red),#ff8a1f)}
+.loja-corpo{padding:0 16px 16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:end;margin-top:-40px}
+.loja-logo{width:96px;height:96px;border-radius:50%;background:var(--soft);border:4px solid var(--field);display:grid;place-items:center;overflow:hidden;font:700 34px Outfit,sans-serif;color:var(--mute)}
+.loja-logo img{width:100%;height:100%;object-fit:cover}
+.loja-nome{font:700 21px/1.15 Outfit,sans-serif;margin:0 0 2px}
+.loja-desc{color:var(--mute);font-size:15px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.loja-tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 16px}
+.loja-tags span{background:var(--soft);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:600}
+.loja-tags .aberto{color:var(--ok)}
+.previa-tit{font-weight:700;color:var(--mute);font-size:15px;margin:22px 0 8px}
+.mini-previa{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 12px;margin-bottom:16px}
+.mini-previa .loja-logo{width:44px;height:44px;border-width:0;font-size:18px;flex:none}
+.mini-previa b{display:block;font-family:Outfit,sans-serif;font-size:17px;line-height:1.2}
+.mini-previa small{color:var(--mute);font-size:14px}
+.enviar-logo{display:block;width:100%;min-height:150px;border:3px dashed var(--line);border-radius:20px;background:var(--soft);cursor:pointer;text-align:center;padding:20px;font-size:19px;font-weight:700}
+.enviar-logo svg{width:44px;height:44px;color:var(--red);display:block;margin:0 auto 8px}
+.enviar-logo small{display:block;font-weight:400;color:var(--mute);font-size:16px;margin-top:4px}
+.enviar-logo.tem{min-height:64px;padding:12px;font-size:17px}
+.enviar-logo.tem svg{display:none}
+</style>
+<section class="tela" data-t="logo">
+  <h2>Agora, a logo da loja</h2>
+  <p class="sub">Escolha uma foto da logo que está no seu celular. Veja embaixo como a sua loja vai aparecer para os clientes.</p>
+  <label class="enviar-logo" id="enviarLogo"><input type="file" id="arqLogo" accept="image/*" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+    <span id="txtLogo">Toque aqui para escolher a logo</span><small id="subLogo">Pode ser foto da galeria ou print.</small></label>
+  <div id="logoErro"></div>
+  <div class="previa-tit">Assim a sua loja vai aparecer no aplicativo:</div>
+  <div class="previa" data-tam="grande"></div>
 </section>
 
 <section class="tela" data-t="dono">
@@ -209,7 +243,16 @@ input.erro{border-color:var(--red);background:var(--redsoft)}
   <p class="sub">Se algo estiver errado, toque em <b>Alterar</b>. Se estiver certo, toque no botão verde lá embaixo.</p>
   <div id="falta"></div>
   <div id="resumo"></div>
-  <div class="depois"><b>Depois de enviar:</b> mande no mesmo chat a <b>logo da loja</b> e as <b>fotos dos produtos com os preços</b>.</div>
+  <div class="previa-tit">A sua loja no aplicativo:</div>
+  <div class="previa" data-tam="grande" style="margin-bottom:18px"></div>
+  <div class="depois">
+    <b>Como enviar (2 passos):</b>
+    <ol style="margin:8px 0 0;padding-left:22px"><li>Toque no botão verde <b>Enviar os dados</b> lá embaixo e mande a mensagem.</li>
+    <li>Volte aqui e toque em <b>Enviar a logo</b>. Escolha o WhatsApp e o mesmo contato.</li></ol>
+    <button type="button" class="gps" id="bLogoZap" style="margin:14px 0 0">Enviar a logo pelo WhatsApp</button>
+    <div id="logoZapMsg" style="font-size:16px;color:var(--mute);margin-top:8px"></div>
+    <p style="margin:12px 0 0">Depois, no mesmo chat, mande também as <b>fotos dos produtos com os preços</b>.</p>
+  </div>
 </section>
 </main>
 
@@ -264,7 +307,68 @@ document.querySelectorAll('[data-nao]').forEach(i => {
   const aplicar = () => { i.disabled = cx.checked; if (cx.checked) { i.value = ''; i.classList.remove('erro'); const m = i.parentNode.querySelector('.msg-erro'); if (m) m.remove(); } };
   cx.addEventListener('change', () => { aplicar(); if (!cx.checked) i.focus(); }); aplicar();
 });
+document.querySelectorAll('[data-obg]').forEach(i => i.addEventListener('input', () => {
+  if (!i.classList.contains('erro') || !i.value.trim()) return;
+  i.classList.remove('erro'); const m = i.nextElementSibling; if (m && m.classList.contains('msg-erro')) m.remove();
+}));
+document.querySelectorAll('[data-grupo]').forEach(g => g.addEventListener('click', () => {
+  const m = g.nextElementSibling; if (m && m.classList.contains('msg-erro')) m.remove();
+}));
 document.querySelectorAll('[data-mask]').forEach(i => i.addEventListener('input', () => { i.value = MASK[i.dataset.mask](i.value.replace(/\D/g,'')); }));
+
+// ---------- logo e prévia da loja ----------
+let logoBlob = null, logoURL = '';
+function guardarLogo(blob) {
+  logoBlob = blob; if (logoURL) URL.revokeObjectURL(logoURL); logoURL = URL.createObjectURL(blob);
+  const el = document.getElementById('enviarLogo'); el.classList.add('tem');
+  document.getElementById('txtLogo').textContent = 'Trocar a logo'; document.getElementById('subLogo').textContent = 'Logo escolhida ✓';
+  document.getElementById('logoErro').innerHTML = ''; previa();
+}
+function reduzir(img) {
+  const max = 800, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(b => b && b.size < 1.8e6 ? ok(b) : c.toBlob(ok, 'image/jpeg', .88), 'image/png'));
+}
+document.getElementById('arqLogo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) { document.getElementById('logoErro').innerHTML = '<div class="msg-erro">Escolha uma imagem (foto ou print da logo).</div>'; return; }
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = async () => { guardarLogo(await reduzir(img)); URL.revokeObjectURL(u); };
+  img.onerror = () => { document.getElementById('logoErro').innerHTML = '<div class="msg-erro">Não deu para abrir essa imagem. Tente outra.</div>'; };
+  img.src = u;
+});
+const iniciais = n => (n || '?').split(/\s+/).filter(w => w.length > 2 || /^[A-ZÀ-Ú]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+function horarioHoje() {
+  const d = DIAS[new Date().getDay()][0], hs = horariosFinais()[d];
+  return hs.length ? `<span class="aberto">Hoje: ${esc(hs.map(p => p[0] + '–' + p[1]).join(' e '))}</span>` : '';
+}
+function previa() {
+  const nome = val('nome') || 'Nome da sua loja', desc = val('descricao') || 'O que a loja vende aparece aqui.';
+  const logo = logoURL ? `<img src="${logoURL}" alt="">` : esc(iniciais(val('nome')));
+  const tags = [esc1.entrega ? ENTREGA[esc1.entrega] : '', esc1.tempo ? esc1.tempo.replace('-', ' a ') + ' min' : ''].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('') + horarioHoje();
+  document.querySelectorAll('.previa').forEach(el => el.innerHTML = `<div class="loja-card"><div class="loja-capa"></div><div class="loja-corpo"><div class="loja-logo">${logo}</div><div><p class="loja-nome">${esc(nome)}</p><p class="loja-desc">${esc(desc)}</p></div></div>${tags ? `<div class="loja-tags">${tags}</div>` : '<div style="height:16px"></div>'}</div>`);
+  const t = telas[atual] && telas[atual].dataset.t, mostrarMini = val('nome') && !['cidade', 'loja', 'logo', 'fim'].includes(t);
+  document.getElementById('miniPrevia').innerHTML = mostrarMini ? `<div class="mini-previa"><div class="loja-logo">${logo}</div><div><b>${esc(val('nome'))}</b><small>Sua loja está ficando assim</small></div></div>` : '';
+}
+document.addEventListener('input', () => previa());
+document.addEventListener('click', () => setTimeout(previa, 0));
+function logoExemplo() {
+  const c = document.createElement('canvas'); c.width = c.height = 400; const x = c.getContext('2d');
+  x.fillStyle = '#2b1a12'; x.fillRect(0, 0, 400, 400); x.fillStyle = '#ff8a1f'; x.beginPath(); x.arc(200, 200, 150, 0, 7); x.fill();
+  x.fillStyle = '#2b1a12'; x.font = 'bold 120px Outfit, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ZÉ', 200, 210);
+  c.toBlob(b => { if (b && !logoBlob) guardarLogo(b); }, 'image/png');
+}
+document.getElementById('bLogoZap').addEventListener('click', async ev => {
+  const msg = document.getElementById('logoZapMsg');
+  if (!logoBlob) { msg.textContent = 'Escolha a logo primeiro (passo 3).'; return; }
+  const nomeArq = 'logo-' + (val('nome') || 'loja').normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase() + (logoBlob.type === 'image/png' ? '.png' : '.jpg');
+  const arq = new File([logoBlob], nomeArq, { type: logoBlob.type });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq], text: 'Logo da loja ' + val('nome') }); msg.textContent = 'Pronto! Se escolheu o WhatsApp e o contato do Mais Delivery, a logo foi enviada.'; return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  msg.innerHTML = 'Este celular não deixou enviar direto. <a href="' + logoURL + '" download="' + esc(nomeArq) + '">Toque aqui para salvar a logo</a> e depois mande pela galeria no WhatsApp para 62 98129-2923.';
+});
 
 // ---------- horários ----------
 const hor = EXEMPLO ? { dias: { sun:1, mon:0, tue:1, wed:1, thu:1, fri:1, sat:1 }, comum: [['11:00','14:30'],['18:00','23:30']], porDia: null }
@@ -369,7 +473,7 @@ function dados() {
   return { v: 1, cidade: esc1.cidade, nome: val('nome'), descricao: val('descricao'), email: val('email'), representante: val('representante'),
     cpf: val('cpf'), cnpj: val('cnpj'), whats: val('whats'), tel2: val('tel2'), entrega: esc1.entrega, tempo: [tmin, tmax],
     rua: val('rua'), numero: val('numero'), cep: val('cep'), bairro: val('bairro'), complemento: val('complemento'), referencia: val('referencia'),
-    latlng: latlng(), horarios: horariosFinais() };
+    latlng: latlng(), horarios: horariosFinais(), logo: !!logoBlob };
 }
 const textoHor = o => DIAS.map(([d,, n]) => `${n}: ${o.horarios[d].length ? o.horarios[d].map(p => p[0] + ' às ' + p[1]).join(' e ') : 'fechado'}`).join('\n');
 function codigo(o) { let s = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(x => s += String.fromCharCode(x)); return 'MDCAD1:' + btoa(s); }
@@ -385,6 +489,7 @@ Atendimento: ${ENTREGA[o.entrega]} – preparo de ${o.tempo[0]} a ${o.tempo[1]} 
 Endereço: ${o.rua}, ${o.numero}${o.complemento ? ' – ' + o.complemento : ''} – ${o.bairro}${o.cep ? ' – CEP ' + o.cep : ''}
 Referência: ${o.referencia}
 Localização: ${o.latlng}
+Logo: vou enviar a imagem em seguida
 Horários:
 ${textoHor(o)}
 
@@ -395,6 +500,7 @@ function resumo() {
   const o = dados();
   const blocos = [
     ['loja', 'Loja', `${o.nome}\n${o.descricao}\n${o.email}`],
+    ['logo', 'Logo', logoBlob ? 'Logo escolhida ✓' : 'Falta escolher a logo'],
     ['dono', 'Responsável', `${o.representante}\nCPF ${o.cpf}${o.cnpj ? '\nCNPJ ' + o.cnpj : ''}`],
     ['fones', 'Telefones', `${o.whats}${o.tel2 ? '\n' + o.tel2 : ''}`],
     ['entrega', 'Atendimento', `${ENTREGA[o.entrega]}\nPreparo de ${o.tempo[0]} a ${o.tempo[1]} minutos`],
@@ -405,7 +511,8 @@ function resumo() {
   document.getElementById('resumo').innerHTML = blocos.map(([t, tit, txt]) => `<div class="bloco"><div class="bloco-cab"><b>${tit}</b><button type="button" class="link" data-ir="${t}">Alterar</button></div><p>${esc(txt)}</p></div>`).join('');
   const falta = [...document.querySelectorAll('[data-obg]')].filter(i => !vazioOk(i) && !i.value.trim()).map(i => i.closest('.tela').querySelector('h2').textContent);
   document.getElementById('falta').innerHTML = falta.length ? `<div class="falta">Ainda falta preencher em: ${esc([...new Set(falta)].join(', '))}</div>` : '';
-  return { o, ok: !falta.length };
+  previa();
+  return { o, ok: !falta.length && !!logoBlob };
 }
 document.getElementById('resumo').addEventListener('click', e => { const t = e.target.dataset.ir; if (t) ir(telas.findIndex(x => x.dataset.t === t)); });
 
@@ -426,6 +533,7 @@ function validar() {
     const m = g.nextElementSibling && g.nextElementSibling.classList.contains('msg-erro') ? g.nextElementSibling : null; if (m) m.remove();
     if (!esc1[g.dataset.grupo]) { ok = false; g.insertAdjacentHTML('afterend', '<div class="msg-erro">Toque em uma das opções acima.</div>'); }
   });
+  if (tela.dataset.t === 'logo' && !logoBlob) { ok = false; document.getElementById('logoErro').innerHTML = '<div class="msg-erro">Escolha a logo da loja para continuar.</div>'; }
   if (tela.dataset.t === 'mapa' && !pinoMovido) { ok = false; document.getElementById('pinoMsg').innerHTML = '<div class="msg-erro">Arraste o pino até a loja (ou toque no botão de localização) para continuar.</div>'; }
   if (tela.dataset.t === 'horario') {
     const h = horariosFinais(), dias = DIAS.filter(([d]) => hor.dias[d]);
@@ -445,7 +553,7 @@ function barra() {
   } else {
     const { o, ok } = resumo();
     el.innerHTML = `<button type="button" class="voltar" id="bVoltar">Voltar</button>` +
-      (ok ? `<a class="zap" href="https://wa.me/${NUM_SILAS}?text=${encodeURIComponent(mensagem(o))}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : `<button type="button" class="seguir" style="opacity:.5" disabled>Falta preencher</button>`) +
+      (ok ? `<a class="zap" href="https://wa.me/${NUM_SILAS}?text=${encodeURIComponent(mensagem(o))}" target="_blank" rel="noopener">1. Enviar os dados</a>` : `<button type="button" class="seguir" style="opacity:.5" disabled>Falta preencher</button>`) +
       `<button type="button" class="copiar" id="bCopiar">Copiar a mensagem</button>`;
   }
 }
@@ -456,6 +564,7 @@ function ir(n) {
   document.getElementById('barra').style.width = ((atual + 1) / telas.length * 100) + '%';
   barra(); window.scrollTo({ top: 0, behavior: 'smooth' });
   if (telas[atual].dataset.t === 'mapa') { iniciarMapaReal(); setTimeout(centralizar, 60); }
+  previa();
 }
 document.getElementById('barraIn').addEventListener('click', async e => {
   const id = e.target.id;
@@ -466,7 +575,7 @@ document.getElementById('barraIn').addEventListener('click', async e => {
     catch { e.target.textContent = 'Não deu para copiar'; }
   }
 });
-desenharHorario(); ir(0);
+desenharHorario(); if (EXEMPLO) logoExemplo(); ir(0);
 }
 </script>
 </body>
