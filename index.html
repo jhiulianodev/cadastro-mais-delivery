@@ -14,8 +14,8 @@
    LAYOUT: uma coluna, barra de progresso, botões grandes fixos embaixo */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--field:light-dark(#ffffff,#1d1f24);--soft:light-dark(#f4f5f7,#1a1c20);--ink:light-dark(#17181c,#f2f3f5);--mute:light-dark(#5b5f6a,#a9aeb8);--line:light-dark(#d9dce2,#363a43);--red:light-dark(#d81f2a,#ff4b55);--redsoft:light-dark(#fdecee,#3a1a1d);--ok:#12844f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@media (prefers-color-scheme:dark){.topo img{background:#fff;border-radius:12px;padding:3px 10px}}
-:root[data-theme=dark] .topo img{background:#fff;border-radius:12px;padding:3px 10px}
+@media (prefers-color-scheme:dark){.marcas>img{background:#fff;border-radius:12px;padding:3px 10px}}
+:root[data-theme=dark] .marcas>img{background:#fff;border-radius:12px;padding:3px 10px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
@@ -27,6 +27,9 @@ input,select,textarea,button{font:inherit;color:inherit}
 <style>
 .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
 .topo img{height:46px;width:auto}
+.marcas{display:flex;align-items:center;gap:10px}
+#parceiro{display:flex;align-items:center;gap:10px;font:700 22px Outfit,sans-serif;color:var(--mute)}
+#parceiro .loja-logo{width:50px;height:50px;border-width:2px;border-color:var(--line);font-size:18px;animation:entra .4s ease}
 .topo .passo{font-weight:600;color:var(--mute);font-size:16px;white-space:nowrap}
 .prog{height:8px;background:var(--soft)}
 .prog i{display:block;height:100%;background:var(--red);border-radius:0 8px 8px 0;transition:width .3s}
@@ -55,16 +58,27 @@ input.erro{border-color:var(--red);background:var(--redsoft)}
 .chips button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
 .lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 </style>
-<header class="topo"><img src="logo.png" alt="Mais Delivery"><span class="passo" id="passo">Passo 1 de 10</span></header>
+<header class="topo"><div class="marcas"><img src="logo.png" alt="Mais Delivery"><span id="parceiro"></span></div><span class="passo" id="passo">Passo 1 de 10</span></header>
 <div class="prog"><i id="barra" style="width:11%"></i></div>
 
 <main>
 <div id="miniPrevia"></div>
 <div class="amostra" id="amostra">Esboço: os campos já vêm preenchidos com uma loja de exemplo.</div>
 
-<section class="tela on" data-t="cidade">
+<section class="tela on" data-t="logo">
   <h2>Olá! Vamos cadastrar a sua loja.</h2>
-  <p class="sub">É uma pergunta por vez. Se errar, é só voltar. Para começar: em qual cidade fica a loja?</p>
+  <p class="sub">É uma pergunta por vez. Se errar, é só voltar. Para começar, escolha a <b>logo da sua loja</b>: ela vai aparecer lá em cima, ao lado da logo do Mais Delivery.</p>
+  <label class="enviar-logo" id="enviarLogo"><input type="file" id="arqLogo" accept="image/*" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+    <span id="txtLogo">Toque aqui para escolher a logo</span><small id="subLogo">Pode ser foto da galeria ou print.</small></label>
+  <div id="logoErro"></div>
+  <div class="previa-tit">Assim a sua loja vai aparecer no aplicativo:</div>
+  <div class="previa" data-tam="grande"></div>
+</section>
+
+<section class="tela" data-t="cidade">
+  <h2>Em qual cidade fica a loja?</h2>
+  <p class="sub">Toque na cidade.</p>
   <div class="opc" data-grupo="cidade">
     <button type="button" data-v="abadia" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Abadia de Goiás</button>
     <button type="button" data-v="aragoiania" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Aragoiânia</button>
@@ -85,7 +99,9 @@ input.erro{border-color:var(--red);background:var(--redsoft)}
 <style>
 .loja-card{border:2px solid var(--line);border-radius:20px;overflow:hidden;background:var(--field);box-shadow:0 6px 20px rgba(0,0,0,.08)}
 .loja-capa{height:74px;background:linear-gradient(120deg,var(--red),#ff8a1f)}
-.loja-corpo{padding:0 16px 16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:end;margin-top:-40px}
+.loja-corpo{padding:0 16px 16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+.loja-corpo>.loja-logo{margin-top:-40px}
+.loja-corpo>div:last-child{padding-top:10px}
 .loja-logo{width:96px;height:96px;border-radius:50%;background:var(--soft);border:4px solid var(--field);display:grid;place-items:center;overflow:hidden;font:700 34px Outfit,sans-serif;color:var(--mute)}
 .loja-logo img{width:100%;height:100%;object-fit:cover}
 .loja-nome{font:700 21px/1.15 Outfit,sans-serif;margin:0 0 2px}
@@ -104,17 +120,6 @@ input.erro{border-color:var(--red);background:var(--redsoft)}
 .enviar-logo.tem{min-height:64px;padding:12px;font-size:17px}
 .enviar-logo.tem svg{display:none}
 </style>
-<section class="tela" data-t="logo">
-  <h2>Agora, a logo da loja</h2>
-  <p class="sub">Escolha uma foto da logo que está no seu celular. Veja embaixo como a sua loja vai aparecer para os clientes.</p>
-  <label class="enviar-logo" id="enviarLogo"><input type="file" id="arqLogo" accept="image/*" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
-    <span id="txtLogo">Toque aqui para escolher a logo</span><small id="subLogo">Pode ser foto da galeria ou print.</small></label>
-  <div id="logoErro"></div>
-  <div class="previa-tit">Assim a sua loja vai aparecer no aplicativo:</div>
-  <div class="previa" data-tam="grande"></div>
-</section>
-
 <section class="tela" data-t="dono">
   <h2>Quem é o responsável?</h2>
   <p class="sub">A pessoa que vai receber os repasses das vendas.</p>
@@ -349,6 +354,7 @@ function previa() {
   const tags = [esc1.entrega ? ENTREGA[esc1.entrega] : '', esc1.tempo ? esc1.tempo.replace('-', ' a ') + ' min' : ''].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('') + horarioHoje();
   document.querySelectorAll('.previa').forEach(el => el.innerHTML = `<div class="loja-card"><div class="loja-capa"></div><div class="loja-corpo"><div class="loja-logo">${logo}</div><div><p class="loja-nome">${esc(nome)}</p><p class="loja-desc">${esc(desc)}</p></div></div>${tags ? `<div class="loja-tags">${tags}</div>` : '<div style="height:16px"></div>'}</div>`);
   const t = telas[atual] && telas[atual].dataset.t, mostrarMini = val('nome') && !['cidade', 'loja', 'logo', 'fim'].includes(t);
+  document.getElementById('parceiro').innerHTML = logoURL ? `<span>+</span><div class="loja-logo"><img src="${logoURL}" alt="Logo da loja"></div>` : '';
   document.getElementById('miniPrevia').innerHTML = mostrarMini ? `<div class="mini-previa"><div class="loja-logo">${logo}</div><div><b>${esc(val('nome'))}</b><small>Sua loja está ficando assim</small></div></div>` : '';
 }
 document.addEventListener('input', () => previa());
@@ -361,7 +367,7 @@ function logoExemplo() {
 }
 document.getElementById('bLogoZap').addEventListener('click', async ev => {
   const msg = document.getElementById('logoZapMsg');
-  if (!logoBlob) { msg.textContent = 'Escolha a logo primeiro (passo 3).'; return; }
+  if (!logoBlob) { msg.textContent = 'Escolha a logo primeiro (passo 1).'; return; }
   const nomeArq = 'logo-' + (val('nome') || 'loja').normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase() + (logoBlob.type === 'image/png' ? '.png' : '.jpg');
   const arq = new File([logoBlob], nomeArq, { type: logoBlob.type });
   try {
